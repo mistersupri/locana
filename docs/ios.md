@@ -38,9 +38,9 @@ This needs an Apple Developer account (paid) and signing: a bundle id (`app.loca
 
 ## What is there, and what is not yet
 
-Ported from Android: sign in and registration, circles (create, join with a code, invite), the map with members, focus and follow, a drawer, off-screen people at the screen edge, timeline with stays and trips named from-to, full-screen trip replay with a trackbar, driving events on trips, SOS (hold 1.5 s), emergency contacts, crash detection with a 15 s countdown, quick messages with falling emoji, landmarks that start locked and need a claim, quests with claim, level and achievements, collection with equip, monsters with weapons and the coin shop, notifications you can tap, privacy switches.
+Ported from Android: sign in and registration, circles (create, join with a code, invite), the map with members, focus and follow, a drawer, off-screen people at the screen edge, timeline with stays and trips named from-to, full-screen trip replay with a trackbar, driving events on trips, SOS (hold 1.5 s), emergency contacts, crash detection with a 15 s countdown, quick messages with falling emoji, landmarks that start locked and need a claim, quests with claim, level and achievements, collection with equip, monsters with weapons and the coin shop, notifications you can tap, privacy switches, rankings (friends, circle, everyone), circle activity with reactions, profile photo upload and removal, a light/dark/system appearance setting, and member actions (make admin, remove, block, report).
 
-Not ported yet: the Mapbox map option, nearby-place chips and place popups, tile and territory overlays, leaderboards and the level path, quest history, saved places editing, block and report, profile photo upload, password reset and change, a light/dark override (the app follows the system), circle roles and challenges, the activity feed, cached member positions when offline.
+Not ported yet: the Mapbox map option, nearby-place chips and place popups, tile and territory overlays, the level path, quest history, saved places editing, password reset and change, circle challenges, cached member positions when offline.
 
 Differences that come from iOS itself:
 
