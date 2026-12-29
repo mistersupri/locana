@@ -114,6 +114,7 @@ struct ExploreView: View {
                 HStack(spacing: 10) {
                     NavigationLink { LandmarksView() } label: { shortcut("building.columns.fill", "Landmarks") }
                     NavigationLink { StatsView(stats: vm.stats) } label: { shortcut("chart.bar.fill", "Stats") }
+                    NavigationLink { LeaderboardView() } label: { shortcut("trophy.fill", "Rankings") }
                 }
                 if let m = vm.message { Pill(text: m, bg: Palette.mintSoft, fg: Palette.onMint) }
                 if let ev = vm.events.first(where: { $0.live }) {

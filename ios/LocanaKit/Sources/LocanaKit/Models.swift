@@ -390,3 +390,64 @@ public struct ShopWeaponDto: Codable, Equatable, Identifiable {
 }
 public struct ShopDto: Codable, Equatable { public let coins: Int, level: Int; public let weapons: [ShopWeaponDto] }
 public struct BuyRequest: Codable { public var code: String; public init(code: String) { self.code = code } }
+
+
+// MARK: photo, rankings, feed, moderation
+
+public struct AvatarPhotoDto: Codable, Equatable { public let avatarPhotoVersion: Int64? }
+
+public struct BoardEntryDto: Codable, Identifiable, Equatable {
+    public let rank: Int, userId: String, name: String, level: Int, score: Int, isMe: Bool
+    public let avatarKey: String?
+    public var id: String { userId }
+}
+public struct BoardMeDto: Codable, Equatable { public let rank: Int?, score: Int, optedOut: Bool }
+public struct LeaderboardDto: Codable, Equatable {
+    public let scope: String, metric: String, period: String, periodKey: String, total: Int
+    public let entries: [BoardEntryDto]
+    public let me: BoardMeDto
+}
+
+public struct FeedActorDto: Codable, Equatable { public let id: String, username: String, displayName: String; public let avatarKey: String? }
+public struct ReactionCountDto: Codable, Equatable { public let emoji: String, count: Int }
+public struct FeedItemDto: Codable, Identifiable, Equatable {
+    public let id: String, kind: String, createdAt: String
+    public let payload: [String: JSONValue]
+    public let actor: FeedActorDto
+    public let myReaction: String?
+    public let reactions: [ReactionCountDto]
+    public init(from decoder: Decoder) throws {
+        let c = try decoder.container(keyedBy: Keys.self)
+        id = try c.decode(String.self, forKey: .id); kind = try c.decode(String.self, forKey: .kind); createdAt = try c.decode(String.self, forKey: .createdAt)
+        payload = try c.decodeIfPresent([String: JSONValue].self, forKey: .payload) ?? [:]
+        actor = try c.decode(FeedActorDto.self, forKey: .actor)
+        myReaction = try c.decodeIfPresent(String.self, forKey: .myReaction)
+        reactions = (try? c.decodeIfPresent([ReactionCountDto].self, forKey: .reactions)) ?? []
+    }
+    enum Keys: String, CodingKey { case id, kind, createdAt, payload, actor, myReaction, reactions }
+}
+public struct FeedPageDto: Codable, Equatable { public let items: [FeedItemDto]; public let nextCursor: String? }
+
+struct ReactionRequest: Encodable { let emoji: String?
+    func encode(to e: Encoder) throws { var c = e.container(keyedBy: K.self); try c.encode(emoji, forKey: .emoji) }
+    enum K: String, CodingKey { case emoji } }
+struct RoleRequest: Encodable { let role: String }
+struct ReportRequest: Encodable { let reason: String; let details: String?; let circleId: String? }
+
+public enum FeedText {
+    public static func text(_ i: FeedItemDto) -> String {
+        let who = i.actor.displayName
+        func p(_ k: String) -> String? { if case .string(let s)? = i.payload[k] { return s }; if case .number(let n)? = i.payload[k] { return String(Int(n)) }; return nil }
+        switch i.kind {
+        case "ACHIEVEMENT": return "\(who) unlocked \(p("name") ?? "an achievement")"
+        case "LEVEL_UP": return "\(who) reached level \(p("level") ?? "?")"
+        case "JOINED": return "\(who) joined the circle"
+        case "LEFT": return "\(who) left the circle"
+        case "TERRITORY": return "\(who) took \(p("name") ?? "a landmark") for the team"
+        case "CHALLENGE": return p("state") == "COMPLETED" ? "Challenge complete: \(p("title") ?? "")" : "\(who) started a challenge: \(p("title") ?? "")"
+        case "ARRIVE": return "\(who) arrived at \(p("placeName") ?? "a place")"
+        case "LEAVE": return "\(who) left \(p("placeName") ?? "a place")"
+        default: return "\(who) did something new"
+        }
+    }
+}

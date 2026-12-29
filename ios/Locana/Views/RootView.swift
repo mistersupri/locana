@@ -3,6 +3,7 @@ import LocanaKit
 
 struct RootView: View {
     @EnvironmentObject private var model: AppModel
+    @AppStorage("appearance") private var appearance = AppearanceChoice.system.rawValue
 
     var body: some View {
         ZStack {
@@ -20,6 +21,7 @@ struct RootView: View {
                 }
             }
         }
+        .preferredColorScheme(AppearanceChoice(rawValue: appearance)?.scheme)
         .animation(.easeOut(duration: 0.25), value: model.session)
         .animation(.spring(response: 0.4, dampingFraction: 0.8), value: model.gameToast)
         .fullScreenCover(isPresented: Binding(get: { model.crashSecondsLeft != nil }, set: { _ in })) { CrashAlertView() }

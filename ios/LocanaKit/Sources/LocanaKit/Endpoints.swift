@@ -78,4 +78,20 @@ extension APIClient {
     public func flee(_ id: String) async throws { try await sendVoid("POST", "v1/battle/\(id)/flee") }
     public func shop() async throws -> ShopDto { try await send("GET", "v1/shop") }
     public func buy(_ code: String) async throws -> ShopDto { try await send("POST", "v1/shop/buy", body: BuyRequest(code: code)) }
+
+    // MARK: photo, rankings, feed, moderation
+    public func uploadPhoto(jpeg: Data) async throws -> AvatarPhotoDto { try await send("PUT", "v1/me/avatar-photo", body: RawBody(data: jpeg, contentType: "image/jpeg")) }
+    public func removePhoto() async throws { try await sendVoid("DELETE", "v1/me/avatar-photo") }
+    public func leaderboard(scope: String, metric: String, period: String, circleId: String? = nil) async throws -> LeaderboardDto {
+        try await send("GET", "v1/leaderboards", query: [("scope", scope), ("metric", metric), ("period", period), ("circleId", circleId), ("limit", "50")])
+    }
+    public func feed(circleId: String, cursor: String? = nil) async throws -> FeedPageDto { try await send("GET", "v1/circles/\(circleId)/feed", query: [("cursor", cursor)]) }
+    public func react(itemId: String, emoji: String?) async throws { try await sendVoid("PUT", "v1/circles/feed/\(itemId)/reaction", body: ReactionRequest(emoji: emoji)) }
+    public func setRole(circleId: String, userId: String, role: String) async throws { try await sendVoid("PUT", "v1/circles/\(circleId)/members/\(userId)/role", body: RoleRequest(role: role)) }
+    public func removeMember(circleId: String, userId: String) async throws { try await sendVoid("DELETE", "v1/circles/\(circleId)/members/\(userId)") }
+    public func block(_ userId: String) async throws { try await sendVoid("PUT", "v1/users/\(userId)/block") }
+    public func unblock(_ userId: String) async throws { try await sendVoid("DELETE", "v1/users/\(userId)/block") }
+    public func report(_ userId: String, reason: String, details: String?, circleId: String?) async throws {
+        try await sendVoid("POST", "v1/users/\(userId)/report", body: ReportRequest(reason: reason, details: details, circleId: circleId))
+    }
 }

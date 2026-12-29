@@ -42,9 +42,13 @@ struct CircleView: View {
                         }
                         Spacer()
                         if m.role != "MEMBER" { Pill(text: m.role.capitalized) }
+                        MemberActions(member: m, circleId: c.id, myRole: c.myRole) { message = $0 }
                     }
                     .padding(12).card(radius: 20)
                 }
+                NavigationLink { FeedView() } label: {
+                    HStack { Label("Circle activity", systemImage: "bolt.heart.fill").font(.body(16, weight: .heavy)).foregroundStyle(Palette.ink); Spacer(); Image(systemName: "chevron.right").foregroundStyle(Palette.ink3) }.padding(14).card(radius: 20)
+                }.buttonStyle(.plain)
                 SectionTitle(text: "Invite someone")
                 VStack(alignment: .leading, spacing: 10) {
                     if let code = invite?.code {
@@ -197,6 +201,7 @@ struct ProfileView: View {
                         Spacer()
                     }.padding(12).card(radius: 20)
                 }.buttonStyle(.plain)
+                AppearanceCard()
                 Button("Sign out") { confirmOut = true }.font(.body(15, weight: .heavy)).foregroundStyle(Palette.onCoral).padding(.top, 12)
                 Text("Version \(AppConfig.version)").font(.body(12)).foregroundStyle(Palette.ink3)
             }
@@ -238,6 +243,7 @@ struct EditProfileView: View {
         ScreenScaffold(title: "Edit profile") {
             LField(label: "Display name", text: $name, capitalize: .words)
             LField(label: "About you (optional)", text: $bio)
+            PhotoSection()
             Text("Pin colour").font(.body(13, weight: .bold)).foregroundStyle(Palette.ink2)
             HStack(spacing: 12) {
                 ForEach(colors, id: \.self) { k in

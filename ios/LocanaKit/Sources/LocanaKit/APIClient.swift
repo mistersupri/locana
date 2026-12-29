@@ -97,7 +97,10 @@ public final class APIClient: @unchecked Sendable {
         req.httpMethod = method
         req.timeoutInterval = 30
         req.setValue("application/json", forHTTPHeaderField: "Accept")
-        if let body {
+        if let rb = body as? RawBody {
+            req.httpBody = rb.data
+            req.setValue(rb.contentType, forHTTPHeaderField: "Content-Type")
+        } else if let body {
             req.httpBody = try JSONEncoder().encode(AnyEncodable(value: body))
             req.setValue("application/json", forHTTPHeaderField: "Content-Type")
         } else if method != "GET" && method != "DELETE" {
@@ -166,4 +169,12 @@ public final class APIClient: @unchecked Sendable {
 
     public func clearSignIn() { store.save(nil) }
     public var isSignedIn: Bool { store.load() != nil }
+}
+
+
+/// A request body sent as-is (a photo), not as JSON.
+public struct RawBody: Encodable {
+    public let data: Data, contentType: String
+    public init(data: Data, contentType: String) { self.data = data; self.contentType = contentType }
+    public func encode(to encoder: Encoder) throws {}
 }

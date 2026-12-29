@@ -35,6 +35,17 @@ final class ModelsTests: XCTestCase {
         XCTAssertEqual(n.data?["fromUserId"]?.string, "u2")
     }
 
+    func testFeedItemTextAndMissingReactions() throws {
+        let i: FeedItemDto = try decode(#"{"id":"f1","kind":"LEVEL_UP","payload":{"level":7},"createdAt":"x","actor":{"id":"u1","username":"r","displayName":"Rani"}}"#)
+        XCTAssertEqual(i.reactions, [])
+        XCTAssertEqual(FeedText.text(i), "Rani reached level 7")
+    }
+
+    func testLeaderboardDecodes() throws {
+        let b: LeaderboardDto = try decode(#"{"scope":"friends","metric":"xp","period":"week","periodKey":"2026-W45","total":1,"entries":[{"rank":1,"userId":"u1","name":"Rani","level":3,"score":120,"isMe":true}],"me":{"rank":1,"score":120,"optedOut":false}}"#)
+        XCTAssertEqual(b.entries.first?.score, 120)
+    }
+
     func testUploadResponseWithoutOptionalLists() throws {
         let r: UploadResponse = try decode(#"{"accepted":3,"sharingActive":true}"#)
         XCTAssertEqual(r.accepted, 3)
